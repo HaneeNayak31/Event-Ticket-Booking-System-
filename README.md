@@ -188,7 +188,11 @@ For an optional frontend API override, create an untracked `frontend/.env` conta
 
 ## Application Screenshots
 
-No current binary application screenshots were present in the repository at the time of this audit. The available temp captures were stale `gatherly` screens or database/CI views, so they were not embedded as misleading final `cue` evidence. The dedicated [docs/screenshots](docs/screenshots) folder contains the approved capture checklist and naming convention for:
+The deployed seeded application is captured below. The dedicated [docs/screenshots](docs/screenshots) folder contains the approved capture checklist and naming convention for the remaining authenticated views:
+
+![cue home discovery](docs/screenshots/01-home-discovery.png)
+
+*Live deployed discovery view with hero carousel, unified search capsule, and seeded upcoming events.*
 
 - Home hero and unified search.
 - Event catalog, filters, and sorting.
@@ -196,7 +200,7 @@ No current binary application screenshots were present in the repository at the 
 - My Bookings and cancellation flow.
 - Admin event and seat management.
 
-Capture these views after PostgreSQL is running, `npm run demo:setup` has completed, and `npm run dev` is serving the actual application. Do not commit browser credentials, browser chrome, build output, or temporary screenshots.
+Capture the remaining views after signing in to the deployed application. Do not commit browser credentials, browser chrome, build output, or temporary screenshots.
 
 ## Test report
 
@@ -283,4 +287,4 @@ The repository’s `prompts/` directory is reserved for raw, unedited AI-session
 
 - Production deployment, rate limiting, email confirmation, payment gateway, and external ticket scanning are outside this kata baseline.
 - Local test execution without PostgreSQL skips the database integration suite; CI runs it with a PostgreSQL service.
-- Screenshot binaries still need to be captured from a running seeded instance and placed in `docs/screenshots/` before a visual portfolio submission.
+- The public discovery screenshot is included; authenticated booking/admin screenshots should be added only after capturing those states without exposing credentials or personal data.
