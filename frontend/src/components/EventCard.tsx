@@ -103,7 +103,7 @@ export default function EventCard({ event, onOpen, onSave, onShare, variant = 'd
             )}
           </div>
 
-          <button type="button" disabled={pastEvent} onClick={(click) => { click.stopPropagation(); onOpen(event); }} className="inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-md bg-[#1a1128] px-3 text-xs font-semibold text-white transition hover:bg-[#2b4eff] disabled:cursor-not-allowed disabled:bg-[#d5dce4] disabled:text-[#4e5866] sm:w-auto sm:bg-transparent sm:px-0 sm:text-[#1b7469] sm:disabled:bg-transparent">
+          <button type="button" disabled={pastEvent} onClick={(click) => { click.stopPropagation(); onOpen(event); }} className="inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-md bg-[#1a1128] px-3 text-xs font-semibold text-white transition hover:bg-[#2b4eff] hover:text-white disabled:cursor-not-allowed disabled:bg-[#d5dce4] disabled:text-[#4e5866] sm:w-auto sm:bg-transparent sm:px-3 sm:text-[#1b7469] sm:hover:bg-[#2b4eff] sm:hover:text-white sm:disabled:bg-transparent">
             {pastEvent ? 'Started' : soldOut ? 'Sold out' : 'Book'}
             <ArrowRight className="h-3.5 w-3.5" />
           </button>
