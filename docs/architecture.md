@@ -59,7 +59,7 @@ Routes throw named business errors such as `PAST_EVENT`, `INSUFFICIENT_SEATS`, a
 - Route orchestration owns the sequence of domain checks and transaction calls.
 - UI components own interaction and visual state, while `api.ts` owns transport details.
 
-This is a single deployable service rather than microservices because the kata domain is small and consistency between event inventory and bookings is the dominant concern. A larger service split would add coordination cost without improving the current boundary.
+This is a single deployable service rather than microservices because the domain is small and consistency between event inventory and bookings is the dominant concern. A larger service split would add coordination cost without improving the current boundary.
 
 ## Security and operational posture
 
@@ -70,7 +70,7 @@ This is a single deployable service rather than microservices because the kata d
 - CORS is restricted to the configured `FRONTEND_ORIGIN` value(s).
 - CI provisions PostgreSQL, deploys migrations, runs the database-backed integration suite, type checks, and production builds.
 
-The application intentionally does not include a payment gateway, email verification, rate limiting, or production secret manager in this kata baseline.
+The application intentionally does not include a payment gateway, email verification, rate limiting, or a production secret manager yet.
 
 ## Failure modes and edge cases
 

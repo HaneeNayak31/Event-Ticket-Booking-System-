@@ -2,7 +2,21 @@
 
 cue is a full-stack event discovery and ticket-booking SPA. Users can discover upcoming experiences, search and filter the catalog, authenticate, book available seats, review bookings, and cancel eligible reservations. Admins can publish events, manage inventory, and update or remove listings.
 
-There is no live deployment URL configured in this repository. Run the application locally or with the included PostgreSQL Docker Compose service.
+## Live product
+
+**Application:** [cue Event Discovery](https://event-ticket-booking-system-rosy-three.vercel.app)<br>
+**API health:** [Render API `/health`](https://event-ticket-booking-system-z8n7.onrender.com/health)
+
+### Demo access
+
+These are non-production demonstration accounts for reviewers. Do not reuse them for real data.
+
+| Role | Email | Password | What it demonstrates |
+| --- | --- | --- | --- |
+| User | `test@gmail.com` | `test@1234` | Browse, search, book, view bookings, download a pass, and cancel eligible bookings |
+| Admin | `admin@example.com` | `Admin123!` | Publish, edit, delete, add seats, and attach a banner image URL to events |
+
+Guests can browse and filter events without signing in. Authentication is required only for booking and booking history. Event publishing and inventory management are restricted to administrators at both the UI and API layers.
 
 ### Render deployment
 
@@ -96,12 +110,12 @@ The repository separates API composition (`backend/src/app.ts`), authentication 
 
 ## Application capabilities
 
-- Public upcoming-event catalog with hero carousel, event cards, responsive layout, Unsplash imagery, loading/error/empty states, and broken-image fallback.
+- Public upcoming-event catalog with hero carousel, event cards, responsive layout, hosted banner imagery, loading/error/empty states, and broken-image fallback.
 - Search by name and venue, category filters, city context, date range, price ceiling, and sort order.
 - Registration, login, logout, local JWT session persistence, authenticated booking, and admin-only controls.
 - Booking quantity controls constrained by available inventory; sold-out and started events cannot be booked.
 - My Bookings view with locked total price, ticket count, booking timestamp, status, and eligible cancellation.
-- Admin event creation/edit/delete, unique event-code management, and atomic seat additions.
+- Admin event creation/edit/delete, unique event-code management, hosted banner image URLs, and atomic seat additions.
 - Human-readable `CUE-XXXXXX` booking references, optional booking idempotency keys, and downloadable text passes.
 
 ## REST API
@@ -114,8 +128,8 @@ All routes are mounted under `/api`. Protected routes use `Authorization: Bearer
 | `POST /api/auth/login` | Public | `{ email, password }` | Verifies bcrypt password; invalid credentials return `401`. |
 | `GET /api/events` | Public | None | Returns future events ordered by `eventDatetime ASC`. |
 | `GET /api/events/search` | Public | `name`, `venue`, `category`, `from`, `to`, `minPrice`, `maxPrice` | Validates query values and range order, then searches future events. Prices are integer paise. |
-| `POST /api/events` | Admin JWT | `eventCode`, `name`, `venue`, `category`, `description`, `eventDatetime`, `ticketPrice`, `seatsAvailable` | Creates an event; duplicate `eventCode` returns `409`. |
-| `PUT /api/events/:id` | Admin JWT | Partial event body | Updates an event; missing event is `404`; duplicate code is `409`. |
+| `POST /api/events` | Admin JWT | `eventCode`, `name`, `venue`, `category`, `description`, optional `imageUrl`, `eventDatetime`, `ticketPrice`, `seatsAvailable` | Creates an event; duplicate `eventCode` returns `409`. `imageUrl` must be a valid public URL. |
+| `PUT /api/events/:id` | Admin JWT | Partial event body, including optional `imageUrl` | Updates an event; missing event is `404`; duplicate code is `409`. |
 | `DELETE /api/events/:id` | Admin JWT | None | Deletes an event; missing event is `404`. |
 | `POST /api/events/:id/add-seats` | Admin JWT | `{ seats }` | Requires a positive whole number and atomically increments inventory. |
 | `POST /api/events/:id/book` | User JWT | `{ tickets }` + optional `Idempotency-Key` header | Requires a positive integer, future event, and sufficient seats; creates a `CONFIRMED` booking transactionally. Replays return the original booking. |
@@ -183,6 +197,16 @@ The seed creates `admin@example.com` with password `Admin123!`. No regular user 
 | `npm run build` | Builds backend TypeScript and the frontend Vite bundle. |
 
 The detailed engineering rationale is in [`docs/architecture.md`](docs/architecture.md).
+
+## Reviewer walkthrough
+
+1. Open the live application as a guest. Browse the hero carousel, category filters, date range, price filter, city context, and event search.
+2. Sign in with the demo user account. Open an event, choose a ticket quantity, and confirm a booking. Inventory is decremented transactionally and the booking receives a `CUE-XXXXXX` reference.
+3. Open **My Bookings** to review the locked total, timestamp, status, downloadable pass, and cancellation rules.
+4. Sign out and sign in with the admin account. Open **Admin Dashboard** to publish an event with a unique code, rupee price, schedule, seats, description, and optional hosted banner image URL. Edit the event, add seats, or delete it.
+5. Refresh the public catalog. The event is read from PostgreSQL through the Express API; the SPA does not rely on a hardcoded event list.
+
+The application uses hosted image URLs rather than binary uploads. That keeps the API stateless and works cleanly with Unsplash or an object-storage URL. A file-upload workflow would require an additional storage provider and is not necessary for the current product contract.
 
 For an optional frontend API override, create an untracked `frontend/.env` containing `VITE_API_URL=http://localhost:4000/api`. The frontend defaults to that URL when the variable is absent.
 
@@ -285,6 +309,6 @@ The repository’s `prompts/` directory is reserved for raw, unedited AI-session
 
 ## Known limitations
 
-- Production deployment, rate limiting, email confirmation, payment gateway, and external ticket scanning are outside this kata baseline.
+- Rate limiting, email confirmation, payment gateway, and external ticket scanning are planned production extensions.
 - Local test execution without PostgreSQL skips the database integration suite; CI runs it with a PostgreSQL service.
 - The public discovery screenshot is included; authenticated booking/admin screenshots should be added only after capturing those states without exposing credentials or personal data.
