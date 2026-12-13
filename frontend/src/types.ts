@@ -19,6 +19,8 @@ export type EventItem = {
 
 export type Booking = {
   id: string;
+  bookingRef: string;
+  idempotencyKey?: string | null;
   tickets: number;
   unitPriceAtBooking?: number;
   totalPrice: number;

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, CalendarDays, MapPin, Ticket } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Download, MapPin, Ticket } from 'lucide-react';
 import { Booking } from '../types';
 import {
   formatEventDate,
@@ -40,6 +40,27 @@ export default function BookingsView({
     }
   };
 
+  const downloadPass = (booking: Booking) => {
+    const pass = [
+      'cue EVENT PASS',
+      `Reference: ${booking.bookingRef}`,
+      `Event: ${booking.event.name}`,
+      `Event code: ${booking.event.eventCode}`,
+      `Venue: ${booking.event.venue}`,
+      `Date: ${formatEventDate(booking.event.eventDatetime)} ${formatEventTime(booking.event.eventDatetime)}`,
+      `Tickets: ${booking.tickets}`,
+      `Total: ${formatMoney(booking.totalPrice)}`,
+      `Status: ${booking.status}`,
+      `Booked: ${new Date(booking.bookingDatetime).toLocaleString('en-IN')}`,
+    ].join('\n');
+    const url = URL.createObjectURL(new Blob([pass], { type: 'text/plain;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${booking.bookingRef}.txt`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
   const renderBookingRow = (booking: Booking, allowCancel: boolean) => {
     const confirmed = booking.status === 'CONFIRMED';
     return (
@@ -62,8 +83,8 @@ export default function BookingsView({
             >
               {booking.status.toLowerCase()}
             </span>
-            <span className="text-xs text-[#828e8a]">
-              Ref: {booking.id.slice(0, 8).toUpperCase()}
+            <span className="font-ticket text-xs text-[#828e8a]">
+              Ref: {booking.bookingRef}
             </span>
           </div>
 
@@ -88,8 +109,18 @@ export default function BookingsView({
           </p>
         </div>
 
-        {allowCancel && confirmed && (
-          <div className="shrink-0 sm:self-center">
+        <div className="flex shrink-0 flex-wrap gap-2 sm:self-center">
+          {confirmed && (
+            <button
+              type="button"
+              onClick={() => downloadPass(booking)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#d6d9cf] bg-white px-3.5 py-2 text-xs font-semibold text-[#182522] transition hover:bg-[#f0f1eb]"
+            >
+              <Download className="h-3.5 w-3.5" />
+              Download pass
+            </button>
+          )}
+          {allowCancel && confirmed && (
             <button
               type="button"
               onClick={() => setCancelTarget(booking)}
@@ -97,8 +128,8 @@ export default function BookingsView({
             >
               Cancel booking
             </button>
-          </div>
-        )}
+          )}
+        </div>
       </article>
     );
   };

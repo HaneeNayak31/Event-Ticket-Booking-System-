@@ -37,12 +37,14 @@ export default function EventDetailModal({
   onViewBookings,
 }: Props) {
   const [quantity, setQuantity] = useState(1);
+  const [idempotencyKey, setIdempotencyKey] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmedBooking, setConfirmedBooking] = useState<Booking | null>(null);
 
   useEffect(() => {
     setQuantity(1);
+    setIdempotencyKey(null);
     setError(null);
     setConfirmedBooking(null);
   }, [event?.id]);
@@ -57,9 +59,12 @@ export default function EventDetailModal({
     setError(null);
     setSubmitting(true);
     try {
+      const requestKey = idempotencyKey ?? `web-${event.id}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      setIdempotencyKey(requestKey);
       const booking = await api<Booking>(`/events/${event.id}/book`, {
         method: 'POST',
         body: JSON.stringify({ tickets: quantity }),
+        headers: { 'Idempotency-Key': requestKey },
       });
       setConfirmedBooking(booking);
       onBooked();
@@ -136,7 +141,7 @@ export default function EventDetailModal({
                 <div>
                   <p className="text-xs text-[#828e8a]">Booking reference</p>
                   <p className="font-mono text-xs font-medium text-[#182522]">
-                    {confirmedBooking.id.slice(0, 8).toUpperCase()}
+                    {confirmedBooking.bookingRef}
                   </p>
                 </div>
               </div>

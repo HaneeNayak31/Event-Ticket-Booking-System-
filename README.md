@@ -1,67 +1,273 @@
-# cue
+# cue — Full-Stack Event Ticket Booking System
 
-cue is a full-stack event ticket booking application built with TypeScript, Express, React, Tailwind CSS, Prisma, and PostgreSQL.
+cue is a full-stack event discovery and ticket-booking SPA. Users can discover upcoming experiences, search and filter the catalog, authenticate, book available seats, review bookings, and cancel eligible reservations. Admins can publish events, manage inventory, and update or remove listings.
 
-## Features
+There is no live deployment URL configured in this repository. Run the application locally or with the included PostgreSQL Docker Compose service.
 
-- Public upcoming-event discovery
-- User authentication with hashed passwords and JWTs
-- Admin event management
-- Event search and filters through the REST API
-- Transaction-safe ticket booking
-- User booking history and cancellation
-- Responsive frontend states for loading, errors, empty results, and sold-out events
-- Repeatable PostgreSQL seed data for local discovery and booking flows
+## Stack
 
-## Local setup
+| Area | Technologies |
+| --- | --- |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS, Lucide React |
+| Backend | Node.js, Express, TypeScript |
+| Data | PostgreSQL 16, Prisma ORM, SQL migrations |
+| Security | JWT, bcryptjs password hashing, Zod validation, role-based access control |
+| Testing | Vitest, Supertest, React Testing Library, Testing Library user-event |
+| Tooling | Docker Compose, GitHub Actions CI |
+| Images | Unsplash-hosted URLs with broken-image fallback UI |
 
-1. Install Node.js 22, Docker Desktop, and PostgreSQL 16 (Docker is the easiest local option).
-2. Start PostgreSQL with `docker compose up -d` or create a database named `event_ticket_booking` manually.
-3. Copy `backend/.env.example` to `backend/.env` and set `DATABASE_URL`, `JWT_SECRET`, and `FRONTEND_ORIGIN`. Never commit the copied `.env` file.
-4. Install dependencies with `npm install`, `npm install --prefix backend`, and `npm install --prefix frontend`.
-5. Apply migrations and seed the catalog with `npm run demo:setup`. This creates `admin@example.com` with password `Admin123!` and 18 future events for local testing.
-6. Start the API and SPA with `npm run dev`. The API runs on port 4000 and the frontend on port 5173.
+## Contents
 
-For database integration tests, start PostgreSQL and run `$env:RUN_DB_TESTS="true"; npm --prefix backend test` in PowerShell, or `RUN_DB_TESTS=true npm --prefix backend test` in a POSIX shell. The CI workflow enables this suite automatically.
-
-## API summary
-
-- `POST /api/auth/register`
-- `POST /api/auth/login`
-- `GET /api/events`
-- `GET /api/events/search`
-- `POST /api/events` — admin
-- `PUT /api/events/:id` — admin
-- `DELETE /api/events/:id` — admin
-- `POST /api/events/:id/add-seats` — admin
-- `POST /api/events/:id/book` — authenticated user
-- `GET /api/bookings/me` — authenticated user
-- `POST /api/bookings/:id/cancel` — booking owner
-
-## Verification
-
-```text
-npm test
-npm run lint
-npm run build
-```
+- [Architecture](#architecture)
+- [Architecture decision record](docs/architecture.md)
+- [Engineering highlights](#engineering-highlights)
+- [Application capabilities](#application-capabilities)
+- [REST API](#rest-api)
+- [Local setup](#local-setup)
+- [Application screenshots](#application-screenshots)
+- [Test report](#test-report)
+- [Repository map](#repository-map)
+- [My AI Usage](#my-ai-usage)
+- [Known limitations](#known-limitations)
 
 ## Architecture
 
-The React/Vite SPA in `frontend/` calls the Express REST API in `backend/`. Express validates request bodies and query parameters with Zod, authenticates users with bcrypt-backed passwords and JWTs, and uses Prisma transactions against PostgreSQL for inventory-safe booking and cancellation. Prisma migrations and seed data live under `backend/prisma/`; CI runs lint, unit tests, PostgreSQL integration tests, and the production build.
+```mermaid
+flowchart LR
+  U[Browser] --> SPA[React 19 SPA\nVite + Tailwind + Lucide]
+  SPA -->|JSON + Bearer JWT| API[Express REST API]
+  API --> Z[Zod validation]
+  Z --> AUTH[JWT verification + ADMIN RBAC]
+  AUTH --> P[Prisma Client]
+  P --> DB[(PostgreSQL)]
+  P -. interactive transactions .-> DB
+```
 
-## Screenshots
+Typical booking flow:
 
-Project screenshots belong in [docs/screenshots](docs/screenshots). The folder contains the capture checklist and naming convention so final captures remain focused UI views rather than raw browser dumps.
+```text
+EventDetailModal -> POST /api/events/:id/book
+  -> requireAuth + ticketsSchema
+  -> Prisma interactive transaction
+       read event and reject missing/past events
+       conditional seat decrement where seatsAvailable >= tickets
+       create CONFIRMED booking with locked prices
+  -> return booking + nested event
+  -> refresh event catalog and My Bookings state
+```
 
-## My AI Usage
+The frontend is a state-driven SPA. `frontend/src/App.tsx` owns cross-view session, event, filter, booking, and toast state; focused components own presentation and local form behavior.
 
-Codex was used as an implementation and review assistant. It helped inspect the repository, identify missing API and UI wiring, propose validation and transaction edge cases, improve the cue visual system, implement React components and Prisma migrations, draft tests, and review repository hygiene. All changes were reviewed against the source, compiled, linted, and tested by the project owner; AI output was not treated as a substitute for product or security decisions. The raw assessment conversation record is preserved in `prompts/` where an export was available. No credentials or environment secrets are stored in the repository.
+## Engineering highlights
+
+### Atomic seat integrity
+
+`POST /api/events/:id/book` uses `prisma.$transaction` in `backend/src/app.ts`. The seat decrement is a conditional `updateMany` requiring `seatsAvailable >= tickets`, so concurrent requests cannot take the same final seats. Cancellation uses another transaction to mark the booking `CANCELLED` and restore inventory together.
+
+### Historical price locking
+
+`Booking` stores both `unitPriceAtBooking` and `totalPrice`. The booking transaction calculates `event.ticketPrice * tickets` and persists those values, so later event price edits do not change historical receipts.
+
+### Strict business rules and error contracts
+
+- `Event.eventCode` is `@unique` in `backend/prisma/schema.prisma`.
+- Create/update routes pre-check duplicate codes, while `backend/src/errors.ts` maps Prisma `P2002` conflicts to `409`.
+- Zod rejects non-integer, zero, negative, and malformed ticket counts.
+- Booking and cancellation reject events whose `eventDatetime` has started.
+- Cancellation verifies ownership and prevents repeat cancellation.
+- API errors use consistent `400`, `401`, `403`, `404`, and `409` responses.
+
+### Clean-code and TDD shape
+
+The repository separates API composition (`backend/src/app.ts`), authentication (`backend/src/auth.ts`), validation (`backend/src/validation.ts`), error translation (`backend/src/errors.ts`), Prisma access (`backend/src/prisma.ts`), and UI components under `frontend/src/components/`. Tests cover pure validation, API security boundaries, database-backed business rules, and rendered UI behavior. The development loop is rule-first: define a business rule, cover success and failure cases, implement the smallest change, then run type checks and the production build.
+
+## Application capabilities
+
+- Public upcoming-event catalog with hero carousel, event cards, responsive layout, Unsplash imagery, loading/error/empty states, and broken-image fallback.
+- Search by name and venue, category filters, city context, date range, price ceiling, and sort order.
+- Registration, login, logout, local JWT session persistence, authenticated booking, and admin-only controls.
+- Booking quantity controls constrained by available inventory; sold-out and started events cannot be booked.
+- My Bookings view with locked total price, ticket count, booking timestamp, status, and eligible cancellation.
+- Admin event creation/edit/delete, unique event-code management, and atomic seat additions.
+- Human-readable `CUE-XXXXXX` booking references, optional booking idempotency keys, and downloadable text passes.
+
+## REST API
+
+All routes are mounted under `/api`. Protected routes use `Authorization: Bearer <token>`.
+
+| Method and path | Access | Body/query | Behavior and validation |
+| --- | --- | --- | --- |
+| `POST /api/auth/register` | Public | `{ name, email, password }` | Name 2–100 chars, valid email, password 8–100 chars; bcrypt hash; returns `201` user and JWT. |
+| `POST /api/auth/login` | Public | `{ email, password }` | Verifies bcrypt password; invalid credentials return `401`. |
+| `GET /api/events` | Public | None | Returns future events ordered by `eventDatetime ASC`. |
+| `GET /api/events/search` | Public | `name`, `venue`, `category`, `from`, `to`, `minPrice`, `maxPrice` | Validates query values and range order, then searches future events. Prices are integer paise. |
+| `POST /api/events` | Admin JWT | `eventCode`, `name`, `venue`, `category`, `description`, `eventDatetime`, `ticketPrice`, `seatsAvailable` | Creates an event; duplicate `eventCode` returns `409`. |
+| `PUT /api/events/:id` | Admin JWT | Partial event body | Updates an event; missing event is `404`; duplicate code is `409`. |
+| `DELETE /api/events/:id` | Admin JWT | None | Deletes an event; missing event is `404`. |
+| `POST /api/events/:id/add-seats` | Admin JWT | `{ seats }` | Requires a positive whole number and atomically increments inventory. |
+| `POST /api/events/:id/book` | User JWT | `{ tickets }` + optional `Idempotency-Key` header | Requires a positive integer, future event, and sufficient seats; creates a `CONFIRMED` booking transactionally. Replays return the original booking. |
+| `GET /api/bookings/me` | User JWT | None | Returns only the current user’s bookings, newest first, including event details and `bookingRef`. |
+| `POST /api/bookings/:id/cancel` | Booking owner JWT | None | Rejects non-owner, already-cancelled, or started-event cancellation; otherwise restores seats transactionally. |
+
+Event prices are stored as integer paise. For example, ₹1,499 is sent as `149900`.
+
+## Local setup
+
+### Docker Compose quick start
+
+Docker Compose provisions PostgreSQL only; Node runs locally.
+
+```powershell
+docker compose up -d
+Copy-Item backend/.env.example backend/.env
+```
+
+Edit `backend/.env` before sharing or deploying it. Then install, migrate, seed, and run:
+
+```powershell
+npm install
+npm install --prefix backend
+npm install --prefix frontend
+npm run demo:setup
+npm run dev
+```
+
+The API is available at `http://localhost:4000`, the Vite SPA at `http://localhost:5173`, and the health check at `http://localhost:4000/health`.
+
+### Manual PostgreSQL setup
+
+1. Install Node.js 22 and PostgreSQL 16.
+2. Create a database named `event_ticket_booking`.
+3. Copy `backend/.env.example` to `backend/.env` and configure:
+
+   ```env
+   DATABASE_URL="postgresql://postgres:postgres@localhost:5432/event_ticket_booking?schema=public"
+   JWT_SECRET="replace-with-a-long-random-secret"
+   JWT_EXPIRES_IN="1h"
+   PORT=4000
+   FRONTEND_ORIGIN="http://localhost:5173"
+   ```
+
+4. Install dependencies using the commands above.
+5. Run `npm run demo:setup`. This runs Prisma generate, deploys migrations, and seeds 18 future events.
+6. Run `npm run dev`, or start services separately:
+
+   ```powershell
+   npm --prefix backend run dev
+   npm --prefix frontend run dev
+   ```
+
+The seed creates `admin@example.com` with password `Admin123!`. No regular user is seeded; register one through the SPA or `POST /api/auth/register`.
+
+### Exact root scripts
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Runs database setup, backend watch mode, and frontend Vite concurrently. |
+| `npm run demo:setup` | Generates Prisma Client, deploys migrations, and runs the seed. |
+| `npm test` | Runs backend then frontend Vitest suites. |
+| `npm run lint` | Runs backend and frontend TypeScript checks. |
+| `npm run build` | Builds backend TypeScript and the frontend Vite bundle. |
+
+The detailed engineering rationale is in [`docs/architecture.md`](docs/architecture.md).
+
+For an optional frontend API override, create an untracked `frontend/.env` containing `VITE_API_URL=http://localhost:4000/api`. The frontend defaults to that URL when the variable is absent.
+
+## Application Screenshots
+
+No current binary application screenshots were present in the repository at the time of this audit. The available temp captures were stale `gatherly` screens or database/CI views, so they were not embedded as misleading final `cue` evidence. The dedicated [docs/screenshots](docs/screenshots) folder contains the approved capture checklist and naming convention for:
+
+- Home hero and unified search.
+- Event catalog, filters, and sorting.
+- Ticket booking modal and confirmation state.
+- My Bookings and cancellation flow.
+- Admin event and seat management.
+
+Capture these views after PostgreSQL is running, `npm run demo:setup` has completed, and `npm run dev` is serving the actual application. Do not commit browser credentials, browser chrome, build output, or temporary screenshots.
 
 ## Test report
 
-`npm test` runs backend Vitest/Supertest tests and frontend Vitest/React Testing Library tests. `npm run lint` runs TypeScript checks, and `npm run build` creates the Vite production bundle and backend build. PostgreSQL integration tests are enabled with `RUN_DB_TESTS=true`; CI provisions PostgreSQL and runs the full suite.
+This is the real local `npm test` output from this repository on 2026-12-13:
+
+```text
+backend
+  Test Files  2 passed | 1 skipped (3)
+  Tests       7 passed | 8 skipped (15)
+
+frontend
+  Test Files  1 passed (1)
+  Tests       4 passed (4)
+```
+
+The backend integration file is gated by `RUN_DB_TESTS=true`, so seven PostgreSQL tests were skipped in the local run because a database service was not available. GitHub Actions provisions PostgreSQL and enables that suite.
+
+Coverage highlights:
+
+- Backend validation tests cover positive integer tickets, invalid quantities, combined search filters, and inverted date/price ranges.
+- Supertest security tests cover health, unauthenticated booking history, and unauthenticated admin event creation.
+- PostgreSQL integration tests cover registration/login, admin authorization, duplicate event codes, invalid and excessive ticket counts, past-event rejection, concurrent final-seat contention, seat additions, price locking, booking isolation, and cancellation restoration.
+- React Testing Library tests cover initial event rendering, opening an event detail modal, API-backed search/category filter requests, and cleanup between UI tests.
+
+Run the complete database-backed suite with:
+
+```powershell
+docker compose up -d
+npm run demo:setup
+$env:RUN_DB_TESTS="true"
+npm test
+```
+
+CI additionally runs `npm run lint` and `npm run build` after Prisma generation and migration deployment. The workflow is [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+
+The verification commands completed locally with these statuses:
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| `npm test` | PASS | Backend: 7 passed, 8 PostgreSQL tests skipped locally; frontend: 4 passed. |
+| `npm run lint` | PASS | Backend and frontend `tsc --noEmit` completed successfully. |
+| `npm run build` | PASS | Backend TypeScript compilation and Vite production build completed successfully. |
+
+## Repository map
+
+```text
+backend/
+  prisma/schema.prisma       Prisma models and PostgreSQL datasource
+  prisma/migrations/         Versioned database migrations
+  prisma/seed.ts             Admin account and 18-event catalog seed
+  src/app.ts                 Express routes and transaction boundaries
+  src/auth.ts                bcrypt, JWT, authentication, and RBAC
+  src/validation.ts          Zod request/query schemas
+  src/*.test.ts              Unit, Supertest, and integration tests
+frontend/
+  src/App.tsx                SPA state and view orchestration
+  src/components/            Auth, discovery, booking, admin, and shared UI
+  src/api.ts                 Authenticated fetch wrapper
+  src/App.test.tsx           React Testing Library tests
+docs/                        Architecture, API, security, testing, and review notes
+prompts/                     Available raw AI-session record guidance
+.github/workflows/ci.yml     PostgreSQL-backed GitHub Actions pipeline
+docker-compose.yml           Local PostgreSQL service
+```
+
+## My AI Usage
+
+### Tools used
+
+- Gemini was used for product and visual-design critique, benchmarking the experience against Eventbrite, Ticketmaster, BookMyShow, DICE, Luma, and Resident Advisor; shaping the `cue` identity; and planning requirement audits and submission completeness.
+- OpenAI Codex was used as the coding and repository-review assistant in this workspace.
+
+### How they were used
+
+Gemini helped critique the product direction, color and typography system, responsive composition, and README/submission structure. Codex helped inspect the React, Express, Prisma, Zod, test, CI, and documentation structure; identify missing end-to-end wiring; scaffold TypeScript/Express/Prisma routes and migrations; implement responsive Tailwind components; draft Vitest, Supertest, and React Testing Library cases; expand validation; and diagnose the GitHub Actions Prisma path failure.
+
+### Reflection and verification
+
+AI accelerated repetitive scaffolding, UI polish, documentation structure, and creation of a broad business-rule test matrix. Human review remained necessary for the important decisions: verifying the conditional Prisma seat decrement prevents overbooking, ensuring cancellation restores inventory atomically, checking historical price locking, correcting date/search alignment issues, reviewing pricing units, and confirming admin boundaries. Changes were followed by TypeScript checks, tests, or a production build where applicable. Git delivery was kept explicit with a clean tracked-file set, descriptive commits, and `Co-authored-by` trailers.
+
+The repository’s `prompts/` directory is reserved for raw, unedited AI-session exports. Only the repository guidance file is present because no supported raw export was available in this workspace; no credentials, personal secrets, or local environment files were added. Human review enforced SOLID boundaries, atomic database transactions, realistic pricing and UX polish, TDD commit discipline with `Co-authored-by` trailers, and repository hygiene.
 
 ## Known limitations
 
-- Production deployment, rate limiting, email confirmation, and payment processing are outside this local kata baseline.
+- Production deployment, rate limiting, email confirmation, payment gateway, and external ticket scanning are outside this kata baseline.
+- Local test execution without PostgreSQL skips the database integration suite; CI runs it with a PostgreSQL service.
+- Screenshot binaries still need to be captured from a running seeded instance and placed in `docs/screenshots/` before a visual portfolio submission.

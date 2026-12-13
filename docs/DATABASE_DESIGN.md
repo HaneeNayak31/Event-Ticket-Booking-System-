@@ -7,6 +7,8 @@
 Stores account identity and authorization role.
 
 - `id`: UUID primary key.
+- `booking_ref`: unique human-readable `CUE-XXXXXX` pass reference.
+- `idempotency_key`: optional retry key scoped by user and event through a composite unique index.
 - `name`: required text.
 - `email`: required, normalized, unique text.
 - `password_hash`: required text; never returned to clients.

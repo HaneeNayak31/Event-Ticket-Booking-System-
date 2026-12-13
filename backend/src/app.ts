@@ -1,15 +1,20 @@
 import 'express-async-errors';
 import express from 'express';
 import cors from 'cors';
+import { randomBytes } from 'node:crypto';
+import { BookingStatus, Prisma } from '@prisma/client';
 import { config } from './config.js';
 import { prisma } from './prisma.js';
 import { createToken, hashPassword, requireAdmin, requireAuth, verifyPassword } from './auth.js';
 import { eventSchema, eventSearchSchema, eventUpdateSchema, loginSchema, registerSchema, seatsSchema, ticketsSchema } from './validation.js';
 import { errorHandler } from './errors.js';
 import type { AuthenticatedRequest } from './types.js';
-import { BookingStatus } from '@prisma/client';
 
 export const app = express();
+const bookingReferenceAlphabet = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+function createBookingRef() {
+  return `CUE-${Array.from(randomBytes(6), (byte) => bookingReferenceAlphabet[byte % bookingReferenceAlphabet.length]).join('')}`;
+}
 const allowedOrigins = config.FRONTEND_ORIGIN.split(',').map((o) => o.trim()).filter(Boolean);
 app.use(cors({ origin: allowedOrigins.length === 1 ? allowedOrigins[0] : allowedOrigins }));
 app.use(express.json());
@@ -70,22 +75,39 @@ app.delete('/api/events/:id', requireAuth, requireAdmin, async (req, res) => {
 });
 app.post('/api/events/:id/add-seats', requireAuth, requireAdmin, async (req, res) => {
   const input = seatsSchema.parse(req.body);
-  const result = await prisma.event.updateMany({ where: { id: req.params.id }, data: { seatsAvailable: { increment: input.seats } } });
-  if (!result.count) return res.status(404).json({ error: 'Event not found' });
-  return res.json(await prisma.event.findUniqueOrThrow({ where: { id: req.params.id } }));
+  return res.json(await prisma.$transaction(async (tx) => {
+    const result = await tx.event.updateMany({ where: { id: req.params.id }, data: { seatsAvailable: { increment: input.seats } } });
+    if (!result.count) throw new Error('EVENT_NOT_FOUND');
+    return tx.event.findUniqueOrThrow({ where: { id: req.params.id } });
+  }));
 });
 
 app.post('/api/events/:id/book', requireAuth, async (req: AuthenticatedRequest, res) => {
   const input = ticketsSchema.parse(req.body);
-  const booking = await prisma.$transaction(async (tx) => {
-    const event = await tx.event.findUnique({ where: { id: String(req.params.id) } });
-    if (!event) { const error = new Error('EVENT_NOT_FOUND'); throw error; }
-    if (event.eventDatetime <= new Date()) { const error = new Error('PAST_EVENT'); throw error; }
-    const updated = await tx.event.updateMany({ where: { id: event.id, seatsAvailable: { gte: input.tickets } }, data: { seatsAvailable: { decrement: input.tickets } } });
-    if (!updated.count) { const error = new Error('INSUFFICIENT_SEATS'); throw error; }
-    return tx.booking.create({ data: { userId: req.user!.id, eventId: event.id, tickets: input.tickets, unitPriceAtBooking: event.ticketPrice, totalPrice: event.ticketPrice * input.tickets }, include: { event: true } });
-  });
-  return res.status(201).json(booking);
+  const idempotencyKey = req.header('Idempotency-Key')?.trim() || undefined;
+  if (idempotencyKey && (idempotencyKey.length > 100 || !/^[A-Za-z0-9._:-]+$/.test(idempotencyKey))) return res.status(400).json({ error: 'Idempotency-Key must be 1–100 safe characters' });
+  let replayed = false;
+  try {
+    const booking = await prisma.$transaction(async (tx) => {
+      if (idempotencyKey) {
+        const existing = await tx.booking.findFirst({ where: { userId: req.user!.id, eventId: String(req.params.id), idempotencyKey }, include: { event: true } });
+        if (existing) { replayed = true; return existing; }
+      }
+      const event = await tx.event.findUnique({ where: { id: String(req.params.id) } });
+      if (!event) throw new Error('EVENT_NOT_FOUND');
+      if (event.eventDatetime <= new Date()) throw new Error('PAST_EVENT');
+      const updated = await tx.event.updateMany({ where: { id: event.id, seatsAvailable: { gte: input.tickets } }, data: { seatsAvailable: { decrement: input.tickets } } });
+      if (!updated.count) throw new Error('INSUFFICIENT_SEATS');
+      return tx.booking.create({ data: { bookingRef: createBookingRef(), idempotencyKey, userId: req.user!.id, eventId: event.id, tickets: input.tickets, unitPriceAtBooking: event.ticketPrice, totalPrice: event.ticketPrice * input.tickets }, include: { event: true } });
+    });
+    return res.status(replayed ? 200 : 201).json(booking);
+  } catch (error) {
+    if (idempotencyKey && error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+      const existing = await prisma.booking.findFirst({ where: { userId: req.user!.id, eventId: String(req.params.id), idempotencyKey }, include: { event: true } });
+      if (existing) return res.status(200).json(existing);
+    }
+    throw error;
+  }
 });
 
 app.get('/api/bookings/me', requireAuth, async (req: AuthenticatedRequest, res) => res.json(await prisma.booking.findMany({ where: { userId: req.user!.id }, include: { event: true }, orderBy: { bookingDatetime: 'desc' } })));

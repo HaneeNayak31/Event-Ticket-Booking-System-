@@ -88,6 +88,19 @@ databaseTests('PostgreSQL booking flow', () => {
     expect(added.body.seatsAvailable).toBe(5);
   });
 
+  it('returns the original booking for an idempotent retry', async () => {
+    const idempotentEvent = await request(app).post('/api/events').set('Authorization', `Bearer ${adminToken}`).send({ eventCode: 'INTEGRATION-IDEMPOTENT', name: 'Retry Safe Event', venue: 'Retry Hall', category: 'Test', eventDatetime: new Date(Date.now() + 86_400_000).toISOString(), ticketPrice: 2200, seatsAvailable: 4 });
+    const key = 'booking-retry-001';
+    const first = await request(app).post(`/api/events/${idempotentEvent.body.id}/book`).set('Authorization', `Bearer ${firstToken}`).set('Idempotency-Key', key).send({ tickets: 2 });
+    const retry = await request(app).post(`/api/events/${idempotentEvent.body.id}/book`).set('Authorization', `Bearer ${firstToken}`).set('Idempotency-Key', key).send({ tickets: 2 });
+    expect(first.status).toBe(201);
+    expect(first.body.bookingRef).toMatch(/^CUE-[A-Z0-9]{6}$/);
+    expect(retry.status).toBe(200);
+    expect(retry.body.id).toBe(first.body.id);
+    const remaining = await prisma.event.findUniqueOrThrow({ where: { id: idempotentEvent.body.id } });
+    expect(remaining.seatsAvailable).toBe(2);
+  });
+
   it('allows only one of two simultaneous requests to take the final seat', async () => {
     const responses = await Promise.all([
       request(app).post(`/api/events/${eventId}/book`).set('Authorization', `Bearer ${firstToken}`).send({ tickets: 1 }),

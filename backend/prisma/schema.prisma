@@ -50,6 +50,8 @@ model Event {
 
 model Booking {
   id                 String        @id @default(uuid())
+  bookingRef         String        @unique @map("booking_ref")
+  idempotencyKey     String?       @map("idempotency_key")
   userId             String        @map("user_id")
   eventId            String        @map("event_id")
   tickets            Int
@@ -62,5 +64,6 @@ model Booking {
 
   @@index([userId, bookingDatetime])
   @@index([eventId, status])
+  @@unique([userId, eventId, idempotencyKey])
   @@map("bookings")
 }
