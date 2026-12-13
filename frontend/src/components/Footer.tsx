@@ -6,9 +6,10 @@ type Props = {
   onNavigate: (view: View) => void;
   onSelectCategory: (category: string) => void;
   onSelectCity?: (city: string) => void;
+  isAdmin?: boolean;
 };
 
-export default function Footer({ onNavigate, onSelectCategory, onSelectCity }: Props) {
+export default function Footer({ onNavigate, onSelectCategory, onSelectCity, isAdmin = false }: Props) {
   const cities = ['Mumbai', 'Delhi', 'Bengaluru', 'Pune', 'Hyderabad', 'Chennai'];
   const support = ['Help Center', 'Refund Policy', 'Terms', 'Privacy'];
 
@@ -32,7 +33,7 @@ export default function Footer({ onNavigate, onSelectCategory, onSelectCity }: P
             </ul>
           </div>
 
-          <div>
+          {isAdmin && <div>
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#eef1f4]">For organizers</p>
             <ul className="mt-4 space-y-2.5 text-sm text-[#9aa5b4]">
               <li><button type="button" onClick={() => onNavigate('admin')} className="transition hover:text-[#c6f432]">Create an event</button></li>
@@ -40,7 +41,7 @@ export default function Footer({ onNavigate, onSelectCategory, onSelectCity }: P
               <li><span>Pricing &amp; payouts</span></li>
               <li><span>Marketing resources</span></li>
             </ul>
-          </div>
+          </div>}
 
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#eef1f4]">Support &amp; legal</p>

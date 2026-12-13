@@ -107,10 +107,10 @@ export default function Navbar({
             </button>
             {cityOpen && <div className="absolute right-0 top-12 z-40 w-44 rounded-md border border-[#d5dce4] bg-white p-1.5 text-[#1a1128] shadow-xl">{cities.map((option) => <button key={option} type="button" onClick={() => { onCityChange(option === 'All Cities' ? '' : option); setCityOpen(false); }} className="block min-h-10 w-full rounded px-3 text-left text-xs font-semibold hover:bg-[#ebf0ff]">{option}</button>)}</div>}
           </div>
-          {!user && (
+          {user?.role === 'ADMIN' && (
             <button
               type="button"
-              onClick={() => onOpenAuth(true)}
+              onClick={() => onNavigate('admin')}
               className="rounded-lg px-3 py-2 text-xs font-semibold text-[#d6dfdc] transition hover:bg-white/10 hover:text-white"
             >
               List an event
@@ -191,7 +191,7 @@ export default function Navbar({
               <CalendarCheck2 className="h-4 w-4" />
               Explore Categories
             </button>
-            {!user && <button type="button" onClick={() => handleNav(() => onOpenAuth(true))} className="flex min-h-11 items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-[#d4dedb] hover:bg-white/10 hover:text-white">List an event</button>}
+            {user?.role === 'ADMIN' && <button type="button" onClick={() => handleNav(() => onNavigate('admin'))} className="flex min-h-11 items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-[#d4dedb] hover:bg-white/10 hover:text-white">List an event</button>}
             {user && (
               <button
                 type="button"

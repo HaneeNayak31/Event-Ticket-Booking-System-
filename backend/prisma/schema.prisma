@@ -36,6 +36,7 @@ model Event {
   venue          String
   category       String
   description    String
+  imageUrl       String?   @map("image_url")
   eventDatetime  DateTime  @map("event_datetime")
   ticketPrice    Int       @map("ticket_price")
   seatsAvailable Int       @map("seats_available")

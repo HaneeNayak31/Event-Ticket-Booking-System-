@@ -12,6 +12,7 @@ export type EventItem = {
   venue: string;
   category: string;
   description: string;
+  imageUrl?: string | null;
   eventDatetime: string;
   ticketPrice: number;
   seatsAvailable: number;

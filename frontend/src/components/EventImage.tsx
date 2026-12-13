@@ -4,7 +4,7 @@ import { EventItem } from '../types';
 import { getEventImage } from '../eventImages';
 
 type Props = {
-  event: Pick<EventItem, 'category' | 'eventCode' | 'name' | 'venue'>;
+  event: Pick<EventItem, 'category' | 'eventCode' | 'name' | 'venue' | 'imageUrl'>;
   className?: string;
   priority?: boolean;
 };
@@ -39,7 +39,7 @@ function CategoryGlyph({ category }: { category: string }) {
 }
 
 export default function EventImage({ event, className = '', priority = false }: Props) {
-  const src = getEventImage(event.category, event.eventCode);
+  const src = event.imageUrl || getEventImage(event.category, event.eventCode);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {

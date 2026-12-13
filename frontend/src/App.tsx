@@ -256,6 +256,7 @@ export default function App() {
               onOpenEvent={openEvent}
               onRetry={() => loadEvents(filters)}
               onCreateEvent={() => { if (user?.role === 'ADMIN') setView('admin'); else { setRegisterMode(true); setAuthOpen(true); } }}
+              isAdmin={user?.role === 'ADMIN'}
               onSaveEvent={(event, saved) => showToast(saved ? `${event.name} saved to your wishlist.` : `${event.name} removed from your wishlist.`)}
               onShareEvent={(event) => { void navigator.clipboard?.writeText(window.location.href); showToast(`${event.name} link copied.`); }}
             />
@@ -304,6 +305,7 @@ export default function App() {
         onNavigate={handleNavigate}
         onSelectCategory={(category) => setFilters((prev) => ({ ...prev, category }))}
         onSelectCity={(city) => setFilters((prev) => ({ ...prev, venue: city }))}
+        isAdmin={user?.role === 'ADMIN'}
       />
 
       <AuthModal

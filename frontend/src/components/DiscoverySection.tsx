@@ -19,6 +19,7 @@ type Props = {
   onOpenEvent: (event: EventItem) => void;
   onRetry: () => void;
   onCreateEvent: () => void;
+  isAdmin: boolean;
   onSaveEvent?: (event: EventItem, saved: boolean) => void;
   onShareEvent?: (event: EventItem) => void;
 };
@@ -39,6 +40,7 @@ export default function DiscoverySection({
   onOpenEvent,
   onRetry,
   onCreateEvent,
+  isAdmin,
   onSaveEvent,
   onShareEvent,
 }: Props) {
@@ -167,7 +169,7 @@ export default function DiscoverySection({
             <BrowseByVibe onSelect={(label) => onFiltersChange({ ...filters, category: label === 'Tech & Talks' ? 'Technology' : label.split(' ')[0] === 'Food' ? 'Food' : label.split(' ')[0] })} />
             {calendarEvents.length > 6 && <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{calendarEvents.slice(6, visibleCount).map((event) => <EventCard key={event.id} event={event} onOpen={onOpenEvent} onSave={onSaveEvent} onShare={onShareEvent} />)}</div>}
             {visibleCount < calendarEvents.length && <div className="mt-8 flex justify-center"><button type="button" onClick={() => setVisibleCount((count) => Math.min(count + 6, calendarEvents.length))} className="min-h-11 rounded-md border border-[#2b4eff] bg-white px-5 py-3 text-xs font-bold uppercase tracking-[0.08em] text-[#2b4eff] transition hover:bg-[#ebf0ff]">Load more events</button></div>}
-            <OrganizerCTA onCreate={onCreateEvent} />
+            {isAdmin && <OrganizerCTA onCreate={onCreateEvent} />}
           </>
         ) : null}
       </div>

@@ -31,6 +31,7 @@ type EventFormState = {
   venue: string;
   category: string;
   description: string;
+  imageUrl: string;
   eventDatetime: string;
   ticketPrice: number;
   seatsAvailable: number;
@@ -42,6 +43,7 @@ const initialForm: EventFormState = {
   venue: '',
   category: 'Music',
   description: '',
+  imageUrl: '',
   eventDatetime: '',
   ticketPrice: 1500,
   seatsAvailable: 50,
@@ -99,6 +101,7 @@ export default function AdminPanel({ events, onChanged, onMessage }: Props) {
         name: form.name.trim(),
         venue: form.venue.trim(),
         description: form.description.trim(),
+        imageUrl: form.imageUrl.trim(),
         eventDatetime: new Date(form.eventDatetime).toISOString(),
       };
 
@@ -130,6 +133,7 @@ export default function AdminPanel({ events, onChanged, onMessage }: Props) {
       venue: event.venue,
       category: event.category,
       description: event.description ?? '',
+      imageUrl: event.imageUrl ?? '',
       eventDatetime: toLocalDatetimeInput(event.eventDatetime),
       ticketPrice: event.ticketPrice < 10_000 ? event.ticketPrice : event.ticketPrice / 100,
       seatsAvailable: event.seatsAvailable,
@@ -323,6 +327,23 @@ export default function AdminPanel({ events, onChanged, onMessage }: Props) {
               onChange={(e) => setForm({ ...form, eventDatetime: e.target.value })}
               className="mt-1.5 w-full rounded-lg border border-[#d6d9cf] bg-[#f8f8f4] px-3 py-2 text-sm text-[#182522] focus:border-[#1b7469] focus:bg-white focus:outline-none"
             />
+          </div>
+
+          <div className="md:col-span-2">
+            <label htmlFor="admin-image-url" className="block text-xs font-semibold text-[#182522]">
+              Banner image URL
+            </label>
+            <input
+              id="admin-image-url"
+              type="url"
+              value={form.imageUrl}
+              onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
+              placeholder="https://images.unsplash.com/..."
+              className="mt-1.5 w-full rounded-lg border border-[#d6d9cf] bg-[#f8f8f4] px-3 py-2 text-sm text-[#182522] focus:border-[#2b4eff] focus:bg-white focus:outline-none"
+            />
+            <p className="mt-1 text-[11px] text-[#828e8a]">
+              Use a public image URL. Leave blank to use cue&apos;s category fallback.
+            </p>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
