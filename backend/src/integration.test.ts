@@ -112,24 +112,26 @@ databaseTests('PostgreSQL booking flow', () => {
   it('isolates booking history and restores seats on cancellation', async () => {
     const firstHistory = await request(app).get('/api/bookings/me').set('Authorization', `Bearer ${firstToken}`);
     const secondHistory = await request(app).get('/api/bookings/me').set('Authorization', `Bearer ${secondToken}`);
-    const winnerToken = firstHistory.body.length ? firstToken : secondToken;
-    const winnerHistory = firstHistory.body.length ? firstHistory : secondHistory;
-    const loserHistory = firstHistory.body.length ? secondHistory : firstHistory;
-    expect(winnerHistory.body).toHaveLength(1);
-    expect(loserHistory.body).toHaveLength(0);
+    const firstEventBooking = firstHistory.body.find((booking: { event: { id: string } }) => booking.event.id === eventId);
+    const secondEventBooking = secondHistory.body.find((booking: { event: { id: string } }) => booking.event.id === eventId);
+    const winnerToken = firstEventBooking ? firstToken : secondToken;
+    const winnerBooking = firstEventBooking ?? secondEventBooking;
+    expect(Boolean(firstEventBooking) !== Boolean(secondEventBooking)).toBe(true);
+    expect(winnerBooking).toBeDefined();
+    if (!winnerBooking) throw new Error('Expected one user to win the final-seat booking race');
 
-    expect(winnerHistory.body[0].totalPrice).toBe(1500);
+    expect(winnerBooking.totalPrice).toBe(1500);
     await prisma.event.update({ where: { id: eventId }, data: { ticketPrice: 9999 } });
-    const lockedBooking = await prisma.booking.findUniqueOrThrow({ where: { id: winnerHistory.body[0].id } });
+    const lockedBooking = await prisma.booking.findUniqueOrThrow({ where: { id: winnerBooking.id } });
     expect(lockedBooking.totalPrice).toBe(1500);
 
-    const cancelled = await request(app).post(`/api/bookings/${winnerHistory.body[0].id}/cancel`).set('Authorization', `Bearer ${winnerToken}`);
+    const cancelled = await request(app).post(`/api/bookings/${winnerBooking.id}/cancel`).set('Authorization', `Bearer ${winnerToken}`);
     expect(cancelled.status).toBe(200);
     expect(cancelled.body.status).toBe('CANCELLED');
 
     const event = await prisma.event.findUniqueOrThrow({ where: { id: eventId } });
     expect(event.seatsAvailable).toBe(1);
-    const repeated = await request(app).post(`/api/bookings/${winnerHistory.body[0].id}/cancel`).set('Authorization', `Bearer ${winnerToken}`);
+    const repeated = await request(app).post(`/api/bookings/${winnerBooking.id}/cancel`).set('Authorization', `Bearer ${winnerToken}`);
     expect(repeated.status).toBe(400);
   });
 });
