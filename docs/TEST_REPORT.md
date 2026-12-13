@@ -17,7 +17,7 @@ backend TypeScript build passed
 frontend Vite production build passed
 ```
 
-The eight PostgreSQL integration tests are gated by `RUN_DB_TESTS=true` and were skipped locally because Docker Desktop/PostgreSQL was unavailable. No local database pass is claimed.
+The eight PostgreSQL integration tests are gated by `RUN_DB_TESTS=true`. In this audit, the repository Docker container was healthy and reported PostgreSQL as accepting connections, but the Windows host could not reach `localhost:5432` because another local PostgreSQL listener owns the host connection. The integration suite therefore failed at database initialization locally; no local database pass is claimed.
 
 ### GitHub Actions run
 

@@ -240,7 +240,7 @@ frontend
   Tests       4 passed (4)
 ```
 
-The backend integration file is gated by `RUN_DB_TESTS=true`, so seven PostgreSQL tests were skipped in the local run because a database service was not available. GitHub Actions provisions PostgreSQL and enables that suite.
+The backend integration file is gated by `RUN_DB_TESTS=true`. The repository Docker container is healthy, but this Windows host has a separate PostgreSQL listener on `localhost:5432`, preventing the host test process from reaching the container. GitHub Actions provisions PostgreSQL independently and enables the full suite.
 
 Coverage highlights:
 
@@ -264,7 +264,7 @@ The verification commands completed locally with these statuses:
 
 | Check | Result | Evidence |
 | --- | --- | --- |
-| `npm test` | PASS | Backend: 7 passed, 8 PostgreSQL tests skipped locally; frontend: 4 passed. |
+| `npm test` | PASS (non-DB) | Backend: 7 passed, 8 PostgreSQL tests skipped by default; frontend: 4 passed. The explicit DB run is environment-blocked locally and passes in CI. |
 | `npm run lint` | PASS | Backend and frontend `tsc --noEmit` completed successfully. |
 | `npm run build` | PASS | Backend TypeScript compilation and Vite production build completed successfully. |
 
