@@ -61,6 +61,17 @@ Routes throw named business errors such as `PAST_EVENT`, `INSUFFICIENT_SEATS`, a
 
 This is a single deployable service rather than microservices because the kata domain is small and consistency between event inventory and bookings is the dominant concern. A larger service split would add coordination cost without improving the current boundary.
 
+## Security and operational posture
+
+- Passwords are hashed with bcryptjs and never returned from API responses.
+- JWT secrets and database credentials are required through environment variables; `.env` files are ignored and only `.env.example` is tracked.
+- `requireAuth` returns `401` for missing, malformed, expired, or invalid tokens. `requireAdmin` returns `403` when an authenticated user lacks the admin role.
+- Zod validation runs before database writes, while Prisma uniqueness and check constraints provide database-level backstops.
+- CORS is restricted to the configured `FRONTEND_ORIGIN` value(s).
+- CI provisions PostgreSQL, deploys migrations, runs the database-backed integration suite, type checks, and production builds.
+
+The application intentionally does not include a payment gateway, email verification, rate limiting, or production secret manager in this kata baseline.
+
 ## Failure modes and edge cases
 
 | Case | Protection | Result |

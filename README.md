@@ -243,7 +243,7 @@ frontend/
   src/components/            Auth, discovery, booking, admin, and shared UI
   src/api.ts                 Authenticated fetch wrapper
   src/App.test.tsx           React Testing Library tests
-docs/                        Architecture, API, security, testing, and review notes
+docs/                        Architecture, API, database, testing, and screenshot documentation
 prompts/                     Available raw AI-session record guidance
 .github/workflows/ci.yml     PostgreSQL-backed GitHub Actions pipeline
 docker-compose.yml           Local PostgreSQL service
