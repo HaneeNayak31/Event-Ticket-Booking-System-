@@ -58,7 +58,16 @@ app.get('/api/events/search', async (req, res) => {
 
 app.post('/api/events', requireAuth, requireAdmin, async (req, res) => {
   const input = eventSchema.parse(req.body);
-  return res.status(201).json(await prisma.event.create({ data: { ...input, eventCode: createEventCode(input.category) } }));
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    try {
+      const event = await prisma.event.create({ data: { ...input, eventCode: createEventCode(input.category) } });
+      return res.status(201).json(event);
+    } catch (error) {
+      if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== 'P2002') throw error;
+      if (attempt === 4) throw new Error('EVENT_CODE_GENERATION_FAILED');
+    }
+  }
+  throw new Error('EVENT_CODE_GENERATION_FAILED');
 });
 app.put('/api/events/:id', requireAuth, requireAdmin, async (req, res) => {
   const existing = await prisma.event.findUnique({ where: { id: req.params.id } });
