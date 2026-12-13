@@ -1,0 +1,66 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --mist: #eef1f4;
+  --surface: #ffffff;
+  --aubergine: #1a1128;
+  --steel: #4e5866;
+  --chartreuse: #c6f432;
+  --cobalt: #2b4eff;
+  --cobalt-tint: #ebf0ff;
+  --border: #d5dce4;
+  --footer-muted: #9aa5b4;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; background: var(--mist); color: var(--aubergine); font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif; overflow-x: clip; }
+  body { margin: 0; min-width: 320px; max-width: 100%; overflow-x: clip; background: var(--mist); color: var(--aubergine); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  #root { min-width: 0; max-width: 100%; overflow-x: clip; }
+  ::selection { background: var(--chartreuse); color: var(--aubergine); }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+}
+
+/* Existing semantic class retained for compatibility; the new brand is entirely sans-serif. */
+.font-editorial { font-family: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif; font-weight: 700; letter-spacing: -0.03em; }
+.font-ticket, [class*="tabular-nums"] { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-weight: 500; font-variant-numeric: tabular-nums; }
+.font-mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+.scrollbar-none { scrollbar-width: none; }
+.scrollbar-none::-webkit-scrollbar { display: none; }
+.hero-inner-align { left: max(1.5rem, calc((100vw - 80rem) / 2 + 1.5rem)); right: max(1.5rem, calc((100vw - 80rem) / 2 + 1.5rem)); }
+.date-input { appearance: none; -webkit-appearance: none; }
+.date-input::-webkit-calendar-picker-indicator { display: none; opacity: 0; width: 0; }
+.date-field { display: flex; min-width: 0; flex: 1 1 0%; align-items: center; gap: 0.35rem; border: 1px solid var(--border); border-radius: 0.375rem; background: #f8fafc; padding: 0.25rem 0.5rem; }
+.date-field > span { color: var(--steel); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.625rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.date-field .date-input { min-width: 0; width: 100%; background: transparent; color: var(--aubergine); font-size: 0.75rem; line-height: 1.5rem; outline: none; }
+.date-field:focus-within { border-color: var(--cobalt); box-shadow: 0 0 0 2px rgba(43, 78, 255, 0.12); }
+
+@layer utilities {
+  .bg-\[\#f8f8f4\], .bg-\[\#f8f8f4\]\/95, .bg-\[\#f5f2eb\] { background-color: var(--mist) !important; }
+  .bg-white, .bg-white\/95 { background-color: var(--surface) !important; }
+  .bg-\[\#f3f3ed\], .bg-\[\#ede8de\] { background-color: var(--aubergine) !important; }
+  .bg-\[\#182522\], .bg-\[\#182620\] { background-color: var(--aubergine) !important; }
+  .bg-\[\#c96b40\], .bg-\[\#e8754f\], .bg-\[\#e27b52\], .bg-\[\#e84c2b\] { background-color: var(--chartreuse) !important; }
+  .bg-\[\#fdf5f1\], .bg-\[\#fdf7f4\], .bg-\[\#fdf1ec\] { background-color: var(--cobalt-tint) !important; }
+  .bg-\[\#f8e7e1\], .bg-\[\#e1f0eb\] { background-color: var(--cobalt-tint) !important; }
+  .bg-\[\#eff1ea\], .bg-\[\#e8ede8\], .bg-\[\#e3e7dd\], .bg-\[\#eaede6\], .bg-\[\#e6e9e0\], .bg-\[\#e6ece8\] { background-color: var(--mist) !important; }
+  .bg-\[\#071323\] { background-color: var(--aubergine) !important; }
+  .text-\[\#182522\], .text-\[\#182620\], .text-\[\#141416\], .text-\[\#0e1a2b\] { color: var(--aubergine) !important; }
+  .text-\[\#5c6965\], .text-\[\#43534e\], .text-\[\#5e6066\], .text-\[\#5a635e\] { color: var(--steel) !important; }
+  .text-\[\#828e8a\], .text-\[\#9aa39e\] { color: var(--footer-muted) !important; }
+  .text-\[\#ffb18b\] { color: var(--chartreuse) !important; }
+  .text-\[\#1b7469\], .text-\[\#145a51\], .text-\[\#c96b40\], .text-\[\#b44d2d\], .text-\[\#993e22\], .text-\[\#e84c2b\] { color: var(--cobalt) !important; }
+  .border-\[\#e4e6dc\], .border-\[\#d6d9cf\], .border-\[\#eff1ea\], .border-\[\#dcdfd4\], .border-\[\#cfd4c8\], .border-\[\#e2e2df\], .border-\[\#e2ddd2\] { border-color: var(--border) !important; }
+  .border-\[\#e7cfc6\], .border-\[\#e3c0b3\] { border-color: #b9c9ff !important; }
+  .hover\:bg-\[\#1b7469\]:hover { background-color: var(--cobalt) !important; }
+  .hover\:bg-\[\#49c5bb\]:hover { background-color: var(--cobalt) !important; }
+  .hover\:bg-\[\#f0f1eb\]:hover, .hover\:bg-\[\#eff1ea\]:hover, .hover\:bg-\[\#e8eae2\]:hover { background-color: var(--mist) !important; }
+  .hover\:text-\[\#1b7469\]:hover, .group:hover .group-hover\:text-\[\#1b7469\] { color: var(--cobalt) !important; }
+  .placeholder\:text-\[\#828e8a\]::placeholder, .placeholder\:text-\[\#9aa39e\]::placeholder { color: var(--footer-muted) !important; }
+}
+
+article[class*="rounded-2xl"], article[class*="rounded-lg"] { box-shadow: none; border-radius: 6px; }
+article[class*="rounded-2xl"]:hover, article[class*="rounded-lg"]:hover { border-color: var(--cobalt); box-shadow: 0 0 0 2px rgba(43, 78, 255, 0.10); }

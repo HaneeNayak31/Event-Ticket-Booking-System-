@@ -1,0 +1,14 @@
+{
+  "name": "event-ticket-booking-system",
+  "private": true,
+  "scripts": {
+    "dev": "npm run demo:setup && concurrently \"npm --prefix backend run dev\" \"npm --prefix frontend run dev\"",
+    "demo:setup": "npm --prefix backend run db:generate && npm --prefix backend run db:deploy && npm --prefix backend run db:seed",
+    "test": "npm --prefix backend test && npm --prefix frontend test",
+    "build": "npm --prefix backend run build && npm --prefix frontend run build",
+    "lint": "npm --prefix backend run lint && npm --prefix frontend run lint"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
