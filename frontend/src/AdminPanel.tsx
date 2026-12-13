@@ -98,9 +98,11 @@ export default function AdminPanel({ events, onChanged, onMessage }: Props) {
         ticketPrice: Math.round(form.ticketPrice * 100),
         name: form.name.trim(),
         venue: form.venue.trim(),
+        category: form.category,
         description: form.description.trim(),
         imageUrl: form.imageUrl.trim(),
         eventDatetime: new Date(form.eventDatetime).toISOString(),
+        seatsAvailable: form.seatsAvailable,
       };
 
       await api(editingId ? `/events/${editingId}` : '/events', {
