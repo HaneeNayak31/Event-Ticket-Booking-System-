@@ -74,13 +74,15 @@ export default function DiscoverySection({
       </div>
 
       {/* Single filter strip above listings. */}
-      <div className="mt-5 flex flex-wrap items-center gap-2 border-b border-[#d5dce4] pb-4">
-        <div className="scrollbar-none flex min-w-0 flex-1 items-center gap-2 overflow-x-auto pb-1">
+      <div className="mt-5 flex flex-col gap-3 border-b border-[#d5dce4] pb-4 md:flex-row md:flex-wrap md:items-center">
+        <div className="scrollbar-none flex w-full min-w-0 flex-none items-center gap-2 overflow-x-auto pb-1 md:flex-1">
           {categoryTabs.map((tab) => { const value = tab === 'All events' ? '' : tab; const selected = filters.category.toLowerCase() === value.toLowerCase(); return <button key={tab} type="button" onClick={() => onFiltersChange({ ...filters, category: value })} className={`shrink-0 rounded-full px-3.5 py-2 text-xs font-semibold transition ${selected ? 'bg-[#c6f432] text-[#1a1128]' : 'border border-[#d5dce4] bg-white text-[#4e5866] hover:border-[#2b4eff] hover:text-[#1a1128]'}`}>{tab}</button>; })}
         </div>
-        <select aria-label="Filter by maximum price" value={filters.maxPrice} onChange={(e) => onFiltersChange({ ...filters, maxPrice: e.target.value })} className="rounded-md border border-[#d5dce4] bg-white px-3 py-2 text-xs font-semibold text-[#1a1128] focus:border-[#2b4eff] focus:outline-none"><option value="">Any price</option><option value="0">Free events</option><option value="49900">Under ₹499</option><option value="99900">Under ₹999</option><option value="250000">Under ₹2,500</option></select>
-        <div className="flex items-center gap-2"><ArrowUpDown className="h-3.5 w-3.5 text-[#2b4eff]" /><select aria-label="Sort events" value={sortBy} onChange={(e) => onSortChange(e.target.value as SortOption)} className="rounded-md border border-[#d5dce4] bg-white px-3 py-2 text-xs font-semibold text-[#1a1128] focus:border-[#2b4eff] focus:outline-none"><option value="soonest">Soonest first</option><option value="price-asc">Price: Low to High</option><option value="price-desc">Price: High to Low</option><option value="seats-desc">Most seats available</option></select></div>
-        {hasActiveFilters && <button type="button" onClick={onResetFilters} className="inline-flex items-center gap-1 rounded-md px-2 py-2 text-xs font-semibold text-[#2b4eff] hover:bg-[#ebf0ff]"><X className="h-3.5 w-3.5" />Clear</button>}
+        <div className="flex w-full items-center gap-2 md:w-auto">
+          <select aria-label="Filter by maximum price" value={filters.maxPrice} onChange={(e) => onFiltersChange({ ...filters, maxPrice: e.target.value })} className="min-w-0 flex-1 rounded-md border border-[#d5dce4] bg-white px-3 py-2 text-xs font-semibold text-[#1a1128] focus:border-[#2b4eff] focus:outline-none md:w-auto md:flex-none"><option value="">Any price</option><option value="0">Free events</option><option value="49900">Under ₹499</option><option value="99900">Under ₹999</option><option value="250000">Under ₹2,500</option></select>
+          <div className="flex min-w-0 flex-1 items-center gap-2 md:w-auto md:flex-none"><ArrowUpDown className="h-3.5 w-3.5 shrink-0 text-[#2b4eff]" /><select aria-label="Sort events" value={sortBy} onChange={(e) => onSortChange(e.target.value as SortOption)} className="min-w-0 flex-1 rounded-md border border-[#d5dce4] bg-white px-3 py-2 text-xs font-semibold text-[#1a1128] focus:border-[#2b4eff] focus:outline-none md:w-auto md:flex-none"><option value="soonest">Soonest first</option><option value="price-asc">Price: Low to High</option><option value="price-desc">Price: High to Low</option><option value="seats-desc">Most seats available</option></select></div>
+          {hasActiveFilters && <button type="button" onClick={onResetFilters} className="inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-2 text-xs font-semibold text-[#2b4eff] hover:bg-[#ebf0ff]"><X className="h-3.5 w-3.5" />Clear</button>}
+        </div>
       </div>
 
       {/* Upcoming this week highlight (only when unfiltered & events exist within 7 days) */}

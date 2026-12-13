@@ -26,8 +26,9 @@ databaseTests('PostgreSQL booking flow', () => {
     firstToken = first.body.token;
     secondToken = second.body.token;
 
-    const event = await request(app).post('/api/events').set('Authorization', `Bearer ${adminToken}`).send({ eventCode: 'INTEGRATION-ONE', name: 'Integration Event', venue: 'Test Hall', category: 'Test', eventDatetime: new Date(Date.now() + 86_400_000).toISOString(), ticketPrice: 1500, seatsAvailable: 1 });
+    const event = await request(app).post('/api/events').set('Authorization', `Bearer ${adminToken}`).send({ name: 'Integration Event', venue: 'Test Hall', category: 'Test', eventDatetime: new Date(Date.now() + 86_400_000).toISOString(), ticketPrice: 1500, seatsAvailable: 1 });
     expect(event.status).toBe(201);
+    expect(event.body.eventCode).toMatch(/^CUE-TEST-[A-F0-9]{12}$/);
     eventId = event.body.id;
   });
 
@@ -53,14 +54,15 @@ databaseTests('PostgreSQL booking flow', () => {
     expect(invalidRange.status).toBe(400);
   });
 
-  it('rejects duplicate event codes on create and update', async () => {
-    const duplicateCreate = await request(app).post('/api/events').set('Authorization', `Bearer ${adminToken}`).send({ eventCode: 'INTEGRATION-ONE', name: 'Duplicate', venue: 'Test Hall', category: 'Test', eventDatetime: new Date(Date.now() + 86_400_000).toISOString(), ticketPrice: 1500, seatsAvailable: 2 });
-    expect(duplicateCreate.status).toBe(409);
-
-    const other = await request(app).post('/api/events').set('Authorization', `Bearer ${adminToken}`).send({ eventCode: 'INTEGRATION-TWO', name: 'Second Event', venue: 'Other Hall', category: 'Test', eventDatetime: new Date(Date.now() + 86_400_000).toISOString(), ticketPrice: 1500, seatsAvailable: 2 });
+  it('generates unique event codes and keeps them immutable on update', async () => {
+    const other = await request(app).post('/api/events').set('Authorization', `Bearer ${adminToken}`).send({ name: 'Second Event', venue: 'Other Hall', category: 'Test', eventDatetime: new Date(Date.now() + 86_400_000).toISOString(), ticketPrice: 1500, seatsAvailable: 2 });
     expect(other.status).toBe(201);
-    const duplicateUpdate = await request(app).put(`/api/events/${other.body.id}`).set('Authorization', `Bearer ${adminToken}`).send({ eventCode: 'INTEGRATION-ONE' });
-    expect(duplicateUpdate.status).toBe(409);
+    expect(other.body.eventCode).toMatch(/^CUE-TEST-[A-F0-9]{12}$/);
+    const first = await prisma.event.findUniqueOrThrow({ where: { id: eventId } });
+    expect(other.body.eventCode).not.toBe(first.eventCode);
+    const attemptedUpdate = await request(app).put(`/api/events/${other.body.id}`).set('Authorization', `Bearer ${adminToken}`).send({ eventCode: 'MANUAL-CODE', name: 'Renamed Event' });
+    expect(attemptedUpdate.status).toBe(200);
+    expect(attemptedUpdate.body.eventCode).toBe(other.body.eventCode);
   });
 
   it('validates booking quantities and preserves inventory on rejection', async () => {

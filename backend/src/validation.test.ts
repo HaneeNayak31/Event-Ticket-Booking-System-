@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { createEventCode } from './event-code.js';
 import { eventSearchSchema, ticketsSchema } from './validation.js';
 
 describe('ticket validation', () => {
@@ -17,5 +18,13 @@ describe('ticket validation', () => {
   it('rejects inverted event search ranges', () => {
     expect(() => eventSearchSchema.parse({ from: '2026-12-20', to: '2026-12-01' })).toThrow();
     expect(() => eventSearchSchema.parse({ minPrice: '50000', maxPrice: '49900' })).toThrow();
+  });
+});
+
+describe('event code generation', () => {
+  it('generates a category-based unique-looking code without client input', () => {
+    const code = createEventCode('Art & Exhibitions');
+    expect(code).toMatch(/^CUE-ARTEXHIBITIO-[A-F0-9]{12}$/);
+    expect(createEventCode('Art & Exhibitions')).not.toBe(code);
   });
 });

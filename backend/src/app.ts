@@ -8,6 +8,7 @@ import { prisma } from './prisma.js';
 import { createToken, hashPassword, requireAdmin, requireAuth, verifyPassword } from './auth.js';
 import { eventSchema, eventSearchSchema, eventUpdateSchema, loginSchema, registerSchema, seatsSchema, ticketsSchema } from './validation.js';
 import { errorHandler } from './errors.js';
+import { createEventCode } from './event-code.js';
 import type { AuthenticatedRequest } from './types.js';
 
 export const app = express();
@@ -57,14 +58,12 @@ app.get('/api/events/search', async (req, res) => {
 
 app.post('/api/events', requireAuth, requireAdmin, async (req, res) => {
   const input = eventSchema.parse(req.body);
-  if (await prisma.event.findUnique({ where: { eventCode: input.eventCode }, select: { id: true } })) throw new Error('DUPLICATE_EVENT_CODE');
-  return res.status(201).json(await prisma.event.create({ data: input }));
+  return res.status(201).json(await prisma.event.create({ data: { ...input, eventCode: createEventCode(input.category) } }));
 });
 app.put('/api/events/:id', requireAuth, requireAdmin, async (req, res) => {
   const existing = await prisma.event.findUnique({ where: { id: req.params.id } });
   if (!existing) return res.status(404).json({ error: 'Event not found' });
   const input = eventUpdateSchema.parse(req.body);
-  if (input.eventCode && await prisma.event.findFirst({ where: { eventCode: input.eventCode, id: { not: req.params.id } }, select: { id: true } })) throw new Error('DUPLICATE_EVENT_CODE');
   return res.json(await prisma.event.update({ where: { id: req.params.id }, data: input }));
 });
 app.delete('/api/events/:id', requireAuth, requireAdmin, async (req, res) => {
