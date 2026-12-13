@@ -103,7 +103,7 @@ export default function HeroSection({
                 <EventImage event={featured} priority className="h-full w-full transition duration-700 group-hover:scale-[1.02]" />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#182620]/95 via-[#182620]/35 to-transparent" />
 
-                <div className="hero-inner-align absolute top-5 flex items-center gap-2 sm:top-7">
+                <div className="hero-inner-align absolute top-4 flex items-center gap-1.5 sm:top-7 sm:gap-2">
                   <span className="rounded bg-[#c6f432] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#1a1128]">Featured next</span>
                   <span className="rounded bg-white/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-[#0e1a2b]">{featured.category}</span>
                 </div>
@@ -122,7 +122,7 @@ export default function HeroSection({
                     <span className="h-1 w-1 rounded-full bg-[#ffae73]" />
                     <span>{totalEvents} live picks</span>
                   </div>
-                  <div className="font-ticket flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-[#d4e7e0]">
+                  <div className="font-ticket flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-medium text-[#d4e7e0] sm:gap-x-4 sm:text-xs">
                     <span className="inline-flex items-center gap-1.5"><CalendarDays className="h-3.5 w-3.5" />{formatEventDate(featured.eventDatetime)} · {formatEventTime(featured.eventDatetime)}</span>
                     <span className="inline-flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5" />{featured.venue}</span>
                   </div>
