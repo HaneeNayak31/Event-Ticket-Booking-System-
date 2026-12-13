@@ -1,6 +1,6 @@
 # cue screenshots
 
-The expected focused capture set is listed below. `01-home-discovery.png` is captured from the deployed seeded application; the remaining views require authenticated interaction:
+The focused deployed capture set is complete. It covers the public discovery experience and the authenticated member and administrator workflows:
 
 - `01-home-discovery.png` — hero, search capsule, and upcoming events.
 - `02-search-and-filters.png` — active category, date, price, and search filters.
@@ -8,4 +8,4 @@ The expected focused capture set is listed below. `01-home-discovery.png` is cap
 - `04-my-bookings.png` — confirmed/cancelled bookings, download pass, and cancellation.
 - `05-admin-dashboard.png` — event publishing, editing, and add-seats inventory controls.
 
-Capture these from the deployed or seeded application at a clean 1440×900 viewport without browser chrome. Do not add stale `gatherly` captures, credentials, environment files, build output, or raw browser dumps.
+These are captured from the deployed application. Browser chrome has been removed from the browser captures. Do not add credentials, environment files, build output, or raw browser dumps.

@@ -212,11 +212,27 @@ For an optional frontend API override, create an untracked `frontend/.env` conta
 
 ## Application Screenshots
 
-The deployed seeded application is captured below. The dedicated [docs/screenshots](docs/screenshots) folder contains the approved capture checklist and naming convention for the remaining authenticated views:
+The deployed seeded application is captured below. These views cover discovery, filtering, booking, member history, and administrator event management:
 
 ![cue home discovery](docs/screenshots/01-home-discovery.png)
 
 *Live deployed discovery view with hero carousel, unified search capsule, and seeded upcoming events.*
+
+![cue search and filters](docs/screenshots/02-search-and-filters.png)
+
+*Filtered catalog view with category and price controls.*
+
+![cue booking modal](docs/screenshots/03-booking-modal.png)
+
+*Booking flow with ticket quantity, total calculation, and confirmation action.*
+
+![cue my bookings](docs/screenshots/04-my-bookings.png)
+
+*Authenticated member view showing confirmed bookings, passes, and cancellation controls.*
+
+![cue admin dashboard](docs/screenshots/05-admin-dashboard.png)
+
+*Administrator view for publishing events and managing event inventory.*
 
 - Home hero and unified search.
 - Event catalog, filters, and sorting.
@@ -224,7 +240,7 @@ The deployed seeded application is captured below. The dedicated [docs/screensho
 - My Bookings and cancellation flow.
 - Admin event and seat management.
 
-Capture the remaining views after signing in to the deployed application. Do not commit browser credentials, browser chrome, build output, or temporary screenshots.
+All captures are from the deployed application. Browser credentials, browser chrome, build output, and temporary screenshots are intentionally excluded.
 
 ## Test report
 
@@ -311,4 +327,4 @@ The repository’s `prompts/` directory is reserved for raw, unedited AI-session
 
 - Rate limiting, email confirmation, payment gateway, and external ticket scanning are planned production extensions.
 - Local test execution without PostgreSQL skips the database integration suite; CI runs it with a PostgreSQL service.
-- The public discovery screenshot is included; authenticated booking/admin screenshots should be added only after capturing those states without exposing credentials or personal data.
+- The public discovery, filtering, booking, member bookings, and admin screenshots are included in `docs/screenshots/`.
