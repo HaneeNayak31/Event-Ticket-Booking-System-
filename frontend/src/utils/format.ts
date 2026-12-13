@@ -9,9 +9,7 @@ export const EVENT_CATEGORIES = [
 
 export function formatMoney(minorUnits: number): string {
   if (minorUnits === 0) return 'Free';
-  // Older local seed rows stored rupee values in the paise column. Keep those
-  // rows readable while newly seeded production values continue to use paise.
-  const amount = minorUnits < 10_000 ? minorUnits : minorUnits / 100;
+  const amount = minorUnits / 100;
   return Number.isInteger(amount) ? `₹${amount.toLocaleString('en-IN')}` : `₹${amount.toFixed(2)}`;
 }
 

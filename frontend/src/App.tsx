@@ -22,7 +22,7 @@ const initialFilters: EventFilters = {
   to: '',
 };
 
-const normalizedPrice = (value: number) => value > 0 && value < 10_000 ? value * 100 : value;
+const normalizedPrice = (value: number) => value;
 
 function readStoredUser(): User | null {
   if (typeof window === 'undefined') return null;

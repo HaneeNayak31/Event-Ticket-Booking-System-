@@ -135,7 +135,7 @@ export default function AdminPanel({ events, onChanged, onMessage }: Props) {
       description: event.description ?? '',
       imageUrl: event.imageUrl ?? '',
       eventDatetime: toLocalDatetimeInput(event.eventDatetime),
-      ticketPrice: event.ticketPrice < 10_000 ? event.ticketPrice : event.ticketPrice / 100,
+      ticketPrice: event.ticketPrice / 100,
       seatsAvailable: event.seatsAvailable,
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });

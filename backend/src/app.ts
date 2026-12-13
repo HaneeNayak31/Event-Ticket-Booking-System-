@@ -42,10 +42,9 @@ app.get('/api/events', async (_req, res) => res.json(await prisma.event.findMany
 app.get('/api/events/search', async (req, res) => {
   const query = eventSearchSchema.parse(req.query);
   const events = await prisma.event.findMany({ where: { eventDatetime: { gt: new Date() } }, orderBy: { eventDatetime: 'asc' } });
-  const normalizedPrice = (value: number) => value > 0 && value < 10_000 ? value * 100 : value;
   return res.json(events.filter((event) => {
     const eventTime = event.eventDatetime.getTime();
-    const price = normalizedPrice(event.ticketPrice);
+    const price = event.ticketPrice;
     return (!query.name || event.name.toLowerCase().includes(query.name.toLowerCase()))
       && (!query.venue || event.venue.toLowerCase().includes(query.venue.toLowerCase()))
       && (!query.category || event.category.toLowerCase() === query.category.toLowerCase())
