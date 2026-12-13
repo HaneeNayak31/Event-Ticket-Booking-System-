@@ -20,8 +20,9 @@ jobs:
       - run: npm install
       - run: npm install --prefix backend
       - run: npm install --prefix frontend
-      - run: npm --prefix backend exec prisma generate -- --schema prisma/schema.prisma
-      - run: npm --prefix backend exec prisma migrate deploy -- --schema prisma/schema.prisma
+      # npm --prefix does not change the shell working directory; Prisma paths are repo-relative.
+      - run: npm --prefix backend exec prisma generate -- --schema backend/prisma/schema.prisma
+      - run: npm --prefix backend exec prisma migrate deploy -- --schema backend/prisma/schema.prisma
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/event_ticket_booking?schema=public
       - run: npm run lint
