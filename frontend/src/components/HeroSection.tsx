@@ -116,8 +116,8 @@ export default function HeroSection({
                   </div>
                 )}
 
-                <div className="hero-inner-align absolute bottom-0 py-5 text-white sm:py-8 lg:py-10">
-                  <div className="mb-3 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#a9e5db]">
+                <div className="hero-inner-align absolute bottom-0 py-4 text-white sm:py-8 lg:py-10">
+                  <div className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#a9e5db] sm:mb-3 sm:text-[11px] sm:tracking-[0.16em]">
                     <span>Worth showing up for</span>
                     <span className="h-1 w-1 rounded-full bg-[#ffae73]" />
                     <span>{totalEvents} live picks</span>
@@ -127,9 +127,9 @@ export default function HeroSection({
                     <span className="inline-flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5" />{featured.venue}</span>
                   </div>
 
-                  <div className="mt-2.5 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                  <div className="mt-2 flex flex-col justify-between gap-3 sm:mt-2.5 sm:gap-4 sm:flex-row sm:items-end">
                     <div>
-                      <h2 className="font-editorial text-4xl leading-none tracking-tight text-white sm:text-5xl lg:text-6xl">{featured.name}</h2>
+                      <h2 className="font-editorial text-3xl leading-[1.05] tracking-tight text-white sm:text-5xl lg:text-6xl">{featured.name}</h2>
                       <p className="font-ticket mt-2 text-sm text-white/80">{formatMoney(featured.ticketPrice)} · {featured.seatsAvailable} seats available</p>
                     </div>
                     <span className="inline-flex w-full max-w-full shrink-0 items-center justify-center gap-1.5 rounded-md bg-[#c6f432] px-3.5 py-3 text-[11px] font-semibold uppercase tracking-[0.07em] text-[#1a1128] transition group-hover:bg-[#ffffff] sm:w-fit sm:px-4 sm:text-xs">View event <ArrowUpRight className="h-4 w-4" /></span>
@@ -150,7 +150,7 @@ export default function HeroSection({
         </div>
 
         {/* One marketplace search capsule: place, date, intent, then search. */}
-        <div className="relative z-20 -mt-8 rounded-lg border border-[#d5dce4] bg-white p-2 shadow-lg">
+        <div className="relative z-20 -mt-4 rounded-lg border border-[#d5dce4] bg-white p-2 shadow-lg sm:-mt-8">
           <form
             onSubmit={(e) => {
               e.preventDefault();
