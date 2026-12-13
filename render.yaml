@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: cue-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci && npm run db:generate && npm run db:deploy && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: cue-postgres
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 1h
+      - key: FRONTEND_ORIGIN
+        sync: false
+
+databases:
+  - name: cue-postgres
+    plan: free
+    databaseName: event_ticket_booking
+    user: cue

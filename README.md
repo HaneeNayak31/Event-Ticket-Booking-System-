@@ -4,6 +4,19 @@ cue is a full-stack event discovery and ticket-booking SPA. Users can discover u
 
 There is no live deployment URL configured in this repository. Run the application locally or with the included PostgreSQL Docker Compose service.
 
+### Render deployment
+
+The repository includes [`render.yaml`](render.yaml), which provisions a Render PostgreSQL database and a Node web service for the API. Deploy it as a Blueprint, then set the `FRONTEND_ORIGIN` environment variable on `cue-api` to the deployed frontend URL. Do not use the local development value `localhost:5432` in Render: the production `DATABASE_URL` must be the connection string supplied by the Render PostgreSQL resource.
+
+The API service uses `backend/` as its root directory and runs:
+
+```text
+npm ci && npm run db:generate && npm run db:deploy && npm run build
+npm start
+```
+
+The `/health` endpoint is configured as the Render health check. Database migrations run during deployment; the seed script is intentionally not run automatically in production.
+
 ## Stack
 
 | Area | Technologies |
